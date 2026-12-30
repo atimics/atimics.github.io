@@ -31,13 +31,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: atimics/zero
-          ref: 2249ca0b309370ebb9d48d4777500a76196822bc
+          ref: fde1c781122068894dde425a6db0434f31b61ee5
           persist-credentials: false
           path: zero-source
           sparse-checkout: docs
       - name: Include the Living Library
         run: |
-          for file in say.mjs spoken.json context.json weights.json; do test -s "zero-source/docs/$file"; done
+          for file in dwell.mjs dwell.json say.mjs spoken.json context.json weights.json; do test -s "zero-source/docs/$file"; done
           test -s zero-source/docs/literary.wasm
           mkdir -p _site/zero
           cp -R zero-source/docs/. _site/zero/
