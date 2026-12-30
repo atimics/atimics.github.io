@@ -27,6 +27,20 @@ jobs:
         run: |
           node voxel-wild/v3/build.cjs _site/voxel-wild/v3
           node --test _site/voxel-wild/v3/core.test.cjs _site/voxel-wild/v3/systems.test.cjs
+      - name: Fetch the reviewed ZERO browser bundle
+        uses: actions/checkout@v4
+        with:
+          repository: atimics/zero
+          ref: 174a4d48328d109385906ffce0c1412507b5f0e8
+          persist-credentials: false
+          path: zero-source
+          sparse-checkout: docs
+      - name: Include the Living Library
+        run: |
+          test -s zero-source/docs/weights.json
+          test -s zero-source/docs/literary.wasm
+          mkdir -p _site/zero
+          cp -R zero-source/docs/. _site/zero/
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
