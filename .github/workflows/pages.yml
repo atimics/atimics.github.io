@@ -27,20 +27,26 @@ jobs:
         run: |
           node voxel-wild/v3/build.cjs _site/voxel-wild/v3
           node --test _site/voxel-wild/v3/core.test.cjs _site/voxel-wild/v3/systems.test.cjs
+      - name: Read the reviewed ZERO revision
+        id: zero
+        run: |
+          python3 scripts/test_zero.py
+          revision=$(python3 scripts/zero.py revision)
+          echo "revision=$revision" >> "$GITHUB_OUTPUT"
       - name: Fetch the reviewed ZERO browser bundle
         uses: actions/checkout@v4
         with:
           repository: atimics/zero
-          ref: fb0645a35a2d6fdc097dcb21892a498703bd0af4
+          ref: ${{ steps.zero.outputs.revision }}
           persist-credentials: false
           path: zero-source
           sparse-checkout: docs
-      - name: Include the Living Library
+      - name: Verify the staged Living Library and test it offline
         run: |
-          for file in tongues.mjs tongues-view.mjs lexicon.mjs courier.mjs readings.json hatch.mjs hatch-view.mjs nest.mjs recant.mjs errata.json river.mjs river-view.mjs wyrm.mjs factions.mjs testimony.json complements.json press.mjs authorship.mjs circulation.mjs subjects.mjs patronage.json kept.mjs world.mjs impact.mjs impact.json folio.mjs notice.mjs routines.mjs attention.json page.mjs table.mjs prose.json interior.json interior.mjs links.json dwell.mjs dwell.json say.mjs spoken.json context.json weights.json; do test -s "zero-source/docs/$file"; done
-          test -s zero-source/docs/literary.wasm
-          mkdir -p _site/zero
-          cp -R zero-source/docs/. _site/zero/
+          test "$(git -C zero-source rev-parse HEAD)" = "$(python3 scripts/zero.py revision)"
+          python3 scripts/zero.py stage
+          python3 -m pip install playwright==1.55.0
+          python3 scripts/check_offline.py
       - uses: actions/upload-pages-artifact@v4
         with:
           path: _site
